@@ -36,7 +36,8 @@
     // 2. Clean theme fixes: compact Login screen + white OTP header (no blue bar / no globe overlap)
     const otpStyle = '<style id="ca-otp-theme">'
       // --- Safe-area top padding for fullscreen Android notch/status bar ---
-      + 'html body #app{box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),30px)!important}'
+            + 'html body #app{box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),32px)!important;background:#fff!important}'
+
       // --- Compact Login screen so Google button + Terms never get cut off ---
       + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
       + '.app .v-login .logo{width:56px!important;height:auto!important}'
