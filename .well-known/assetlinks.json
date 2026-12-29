@@ -1,0 +1,22 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.clutcharena.app",
+      "sha256_cert_fingerprints": [
+        "5C:48:0A:41:9A:79:7E:CF:70:28:CF:BA:E9:B1:22:26:19:25:05:36:40:10:9D:C9:E0:B6:2A:4E:0B:1F:54:5E"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.clutcharena.admin",
+      "sha256_cert_fingerprints": [
+        "AE:F1:DB:F4:C7:EB:2A:40:12:0F:7F:A4:C9:63:D0:2B:59:FF:60:0E:FF:24:8F:74:69:1E:87:3B:F7:59:B6:3D"
+      ]
+    }
+  }
+]
