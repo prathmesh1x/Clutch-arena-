@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clutch Arena</title>
+<style>
+  html,body{margin:0;height:100%;background:#080c0e;color:#e9f3f8;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
+  .ld{text-align:center;padding:24px}
+  .sp{width:34px;height:34px;border:3px solid #26353d;border-top-color:#50b4e6;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="ld"><div class="sp"></div><div>Loading Clutch Arena…</div></div>
+<script>
+(async () => {
+  try {
+    const res = await fetch("./Clutch_Arena_Demo.html", { cache: "no-store" });
+    if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
+    let html = await res.text();
+
+    // 1. Wire Google Login Web Client ID
+    html = html.replace(
+      'const GOOGLE_CLIENT_ID = "";',
+      'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
+    );
+
+    // 2. Inject Supabase 6-digit Email OTP integration
+    const otpPatch = `
+<script id="supabase-email-otp">
+(() => {
+  const SB_URL = "https://jotpczozenhlprkmjkyr.supabase.co";
+  const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";
+
+  async function sbPost(path, body) {
+    const r = await fetch(SB_URL + path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SB_ANON,
+        "Authorization": "Bearer " + SB_ANON,
+      },
+      body: JSON.stringify(body),
+    });
+    let data = {};
+    try { data = await r.json(); } catch {}
+    if (!r.ok) throw new Error(data.msg || data.error_description || data.message || "Request failed. Try again.");
+    return data;
+  }
+
+  VIEWS.otp = () => head(from === "signup" ? 2 : 0) + '<div class="body"><div class="vault">'
+    + '<h2 style="color:#fff;margin:0 0 6px">Verify your email</h2>'
+    + '<p class="caption" style="color:#a8d9f2;margin:0 0 8px">Enter the 6-digit code sent to <b>' + esc(d.email) + '</b></p>'
+    + '<div class="otp"><div class="cells">'
+    + Array.from({length: 6}, (_, i) => '<span style="--i:' + i + '"></span>').join("")
+    + '</div><input id="i-otp" data-k="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit OTP code"></div>'
+    + '<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div>'
+    + '</div></div>';
+
+  window.auth = {
+    async verify(token) {
+      const email = mail();
+      const tries = from === "forgot" ? ["recovery"] : ["signup", "email"];
+      let lastErr;
+      for (const t of tries) {
+        try { await sbPost("/auth/v1/verify", { email, token, type: t }); return true; }
+        catch (e) { lastErr = e; }
+      }
+      throw new Error(lastErr?.message || "Invalid or expired OTP code.");
+    }
+  };
+
+  ACT.passwordNext = () => {
+    if (!check({ password: rules.password(), confirm: d.confirm !== d.password && "Passwords do not match." })) return;
+    working(async () => {
+      await sbPost("/auth/v1/signup", { email: mail(), password: d.password });
+      from = "signup"; otp = ""; left = 60;
+      return () => { go("otp"); toast("OTP sent to " + mail()); };
+    });
+  };
+
+  ACT.forgot = () => {
+    if (loginBy === "mobile") return toast("Enter your email to reset password.");
+    if (!check({ email: rules.email() })) return;
+    working(async () => {
+      await sbPost("/auth/v1/recover", { email: mail() });
+      from = "forgot"; otp = ""; left = 60;
+      return () => { go("otp"); toast("Reset OTP sent to " + mail()); };
+    });
+  };
+
+  ACT.resend = () => {
+    if (left > 0) return;
+    working(async () => {
+      if (from === "forgot") await sbPost("/auth/v1/recover", { email: mail() });
+      else await sbPost("/auth/v1/otp", { email: mail(), create_user: false });
+      otp = ""; left = 60;
+      return () => {
+        const inp = document.getElementById("i-otp");
+        if (inp) { inp.value = ""; paintCode(); }
+        tick(); toast("New OTP sent to " + mail());
+      };
+    });
+  };
+})();
+<\/script>`;
+
+    html = html.includes("</body>")
+      ? html.replace("</body>", otpPatch + "\n</body>")
+      : html + otpPatch;
+
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (err) {
+    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err.message || err) + '</p></div>';
+  }
+})();
+</script>
+</body>
+</html>
