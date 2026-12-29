@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clutch Arena</title>
+<title>Clutch Arena Admin</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png.png">
+<link rel="apple-touch-icon" href="../icon-192.png.png">
 <meta name="theme-color" content="#111111">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,158 +18,36 @@
 </style>
 </head>
 <body>
-<div class="ld"><div class="sp"></div><div>Loading Clutch Arena…</div></div>
+<div class="ld"><div class="sp"></div><div>Loading Clutch Arena Admin…</div></div>
 
-<script id="ca-loader">
+<script id="ca-admin-loader">
 (async () => {
   try {
-    const res = await fetch("./Clutch_Arena_Demo.html", { cache: "no-store" });
-    if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
+    const res = await fetch("../Clutch_Arena_Admin.html", { cache: "no-store" });
+    if (!res.ok) throw new Error("Could not load admin (" + res.status + ")");
     let html = await res.text();
 
-    // 1. Wire Google Login Web Client ID
-    html = html.replace(
-      /const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["'];/,
-      'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
-    );
+    const syncScript = '<script id="ca-admin-sync">(function(){'
+      + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
+      + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
+      + 'var KEYS=["ca_sec","ca_cfg","ca_announce","ca_tours","ca_pay"];'
+      + 'var orig=localStorage.setItem.bind(localStorage);'
+      + 'function push(k,v){try{var p=JSON.parse(v);fetch(U+"?on_conflict=key",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:p,updated_at:new Date().toISOString()})}).catch(function(){});}catch(e){}}'
+      + 'localStorage.setItem=function(k,v){orig(k,v);if(KEYS.indexOf(k)>-1)push(k,v);};'
+      + 'KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v)push(k,v);});'
+      + '})();</scr' + 'ipt>';
 
-    // 2. Clean theme fixes: compact Login screen + white OTP header (no blue bar / no globe overlap)
-    const otpStyle = '<style id="ca-otp-theme">'
-      // --- Compact Login screen so Google button + Terms never get cut off ---
-            + 'html body #app{box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),28px)!important}'
-      
-      + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
-      + '.app .v-login .logo{width:56px!important;height:auto!important}'
-      + '.app .v-login h2{font-size:24px!important;margin:6px 0 2px!important}'
-      + '.app .v-login .sub{font-size:13px!important;margin:0 0 10px!important}'
-      + '.app .v-login .card{padding:12px 14px!important;margin-top:6px!important;border-radius:22px!important}'
-      + '.app .v-login .seg{margin-bottom:10px!important}'
-      + '.app .v-login .way{gap:8px!important;margin-bottom:10px!important}'
-      + '.app .v-login .way button{padding:8px 6px!important;min-height:auto!important;gap:4px!important;font-size:12px!important}'
-      + '.app .v-login .way .wic{width:28px!important;height:28px!important}'
-      + '.app .v-login .f{margin-top:8px!important}'
-      + '.app .v-login .f .l{font-size:12px!important;margin-bottom:4px!important}'
-      + '.app .v-login .in{min-height:44px!important;height:44px!important}'
-      + '.app .v-login .row{margin-top:8px!important;font-size:12px!important}'
-      + '.app .v-login .btn{min-height:46px!important;height:46px!important;margin-top:10px!important;font-size:15px!important}'
-      + '.app .v-login .or{margin:8px 0!important;font-size:12px!important}'
-      + '.app .v-login .legal{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.35!important}'
-      + '.g-real{margin-top:0!important;min-height:40px!important}'
-      // --- OTP screen clean white header (no .top blue gradient, no globe overlap) ---
-      + '.ca-otp-bar{display:flex;align-items:center;justify-content:space-between;background:transparent!important;box-shadow:none!important;padding:calc(12px + env(safe-area-inset-top,0px)) 70px 6px 18px!important}'
-      + '.ca-otp-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid rgba(17,17,17,.08);box-shadow:0 4px 14px -6px rgba(17,17,17,.18);display:grid;place-items:center;color:#111;cursor:pointer}'
-      + '.otp-hdr-t{text-align:right;font-size:12px;line-height:1.25;color:#666c7f}'
-      + '.otp-hdr-t b{display:block;color:#111;font-size:14px;font-weight:700}'
-      + '.otp-hero{text-align:center;padding:12px 20px 6px}'
-      + '.otp-badge{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;color:#111;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}'
-      + '.otp-hero h2{margin:0 0 6px!important;font-size:25px!important;font-weight:800!important;color:#111!important;letter-spacing:-.02em}'
-      + '.otp-hero .otp-sub{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#5f667a!important}'
-      + '.otp-hero .otp-mail{display:block;margin-top:4px;font-weight:700;color:#111;word-break:break-all;font-size:14px}'
-      + '.app .vault.ca-light{background:#fff!important;color:#111!important;box-shadow:0 12px 32px -18px rgba(17,17,17,.18),0 0 0 1px rgba(17,17,17,.05)!important;border-radius:26px!important;margin-top:18px!important;padding:22px 14px 20px!important}'
-      + '.app .vault.ca-light .caption{position:static!important;display:block!important;margin:0 0 14px!important;font-size:13px!important;font-weight:600!important;color:#5f667a!important;line-height:1.35!important;text-align:center!important}'
-      + '.app .vault.ca-light .otp{margin:0 0 10px!important;height:62px!important}'
-      + '.app .vault.ca-light .vault-foot{margin-top:14px!important;font-size:13px!important;color:#6b7285!important}'
-      + '.app .vault.ca-light .vault-foot .link{color:#111!important;font-weight:700!important}'
-      + '.app .vault.ca-light.bad .caption{color:#d93055!important}'
-      + '.app .vault.ca-light.ok .caption{color:#0e9f6e!important}'
-      + '</style>';
-
-    const otpScript = '<script id="supabase-email-otp">(' + (function() {
-      const SB_URL = "__SB_URL__";
-      const SB_ANON = "__SB_ANON__";
-
-      async function sbPost(path, body) {
-        const r = await fetch(SB_URL + path, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SB_ANON,
-            "Authorization": "Bearer " + SB_ANON,
-          },
-          body: JSON.stringify(body),
-        });
-        let data = {};
-        try { data = await r.json(); } catch (e) {}
-        if (!r.ok) throw new Error(data.msg || data.error_description || data.message || "Request failed. Try again.");
-        return data;
-      }
-
-      VIEWS.otp = function() {
-        return '<div class="ca-otp-bar">'
-          + '<button type="button" class="ca-otp-back" data-act="back" aria-label="Back">' + icon("back", 18) + '</button>'
-          + '<div class="otp-hdr-t">' + (from === "signup" ? "Step 2 of 5" : "Reset password") + '<b>Verify email</b></div></div>'
-          + '<div class="body" style="padding-top:10px">'
-          + '<div class="otp-hero"><div class="otp-badge">' + icon("mail", 26) + '</div>'
-          + '<h2>Verify your email</h2>'
-          + '<p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">' + esc(d.email) + '</span></p></div>'
-          + '<div class="vault ca-light">'
-          + '<p class="caption">Enter verification code</p>'
-          + '<div class="otp"><div class="cells">'
-          + Array.from({ length: 6 }, function(_, i) { return '<span style="--i:' + i + '"></span>'; }).join("")
-          + '</div><input id="i-otp" data-k="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit OTP code"></div>'
-          + '<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div>'
-          + '</div></div>';
-      };
-
-      window.auth = {
-        async verify(token) {
-          const email = mail();
-          const tries = from === "forgot" ? ["recovery"] : ["signup", "email"];
-          let lastErr;
-          for (const t of tries) {
-            try { await sbPost("/auth/v1/verify", { email: email, token: token, type: t }); return true; }
-            catch (e) { lastErr = e; }
-          }
-          throw new Error((lastErr && lastErr.message) || "Invalid or expired OTP code.");
-        }
-      };
-
-      ACT.passwordNext = function() {
-        if (!check({ password: rules.password(), confirm: d.confirm !== d.password && "Passwords do not match." })) return;
-        working(async function() {
-          await sbPost("/auth/v1/signup", { email: mail(), password: d.password });
-          from = "signup"; otp = ""; left = 60;
-          return function() { go("otp"); toast("OTP sent to " + mail()); };
-        });
-      };
-
-      ACT.forgot = function() {
-        if (loginBy === "mobile") return toast("Enter your email to reset password.");
-        if (!check({ email: rules.email() })) return;
-        working(async function() {
-          await sbPost("/auth/v1/recover", { email: mail() });
-          from = "forgot"; otp = ""; left = 60;
-          return function() { go("otp"); toast("Reset OTP sent to " + mail()); };
-        });
-      };
-
-      ACT.resend = function() {
-        if (left > 0) return;
-        working(async function() {
-          if (from === "forgot") await sbPost("/auth/v1/recover", { email: mail() });
-          else await sbPost("/auth/v1/otp", { email: mail(), create_user: false });
-          otp = ""; left = 60;
-          return function() {
-            const inp = document.getElementById("i-otp");
-            if (inp) { inp.value = ""; paintCode(); }
-            tick(); toast("New OTP sent to " + mail());
-          };
-        });
-      };
-    }).toString().replace("__SB_URL__", "https://jotpczozenhlprkmjkyr.supabase.co").replace("__SB_ANON__", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs") + ')();<' + '/script>';
-
-    const patch = otpStyle + "\n" + otpScript;
-    html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
+    html = html.includes("</body>") ? html.replace("</body>", syncScript + "\n</body>") : html + syncScript;
 
     document.open();
     document.write(html);
     document.close();
   } catch (err) {
-    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err && err.message || err) + '</p></div>';
+    document.body.innerHTML = '<div class="ld"><h3>Could not start Admin</h3><p>' + String(err && err.message || err) + '</p></div>';
   }
 })();
 </script>
-<script id="ca-sw">
+<script id="ca-admin-sw">
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
