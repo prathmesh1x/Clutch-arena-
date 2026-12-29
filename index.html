@@ -36,6 +36,8 @@
     // 2. Clean theme fixes: compact Login screen + white OTP header (no blue bar / no globe overlap)
     const otpStyle = '<style id="ca-otp-theme">'
       // --- Compact Login screen so Google button + Terms never get cut off ---
+            + 'html body #app{box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),28px)!important}'
+      
       + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
       + '.app .v-login .logo{width:56px!important;height:auto!important}'
       + '.app .v-login h2{font-size:24px!important;margin:6px 0 2px!important}'
