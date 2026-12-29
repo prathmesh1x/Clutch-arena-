@@ -27,13 +27,34 @@
       'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
     );
 
-    // 2. Build clean patch using string concatenation (no nested backticks)
+    // 2. Clean theme fixes: compact Login screen + white OTP header (no blue bar / no globe overlap)
     const otpStyle = '<style id="ca-otp-theme">'
-      + '.otp-hdr-t{text-align:right;font-size:13px;line-height:1.25;color:#666c7f}'
-      + '.otp-hdr-t b{display:block;color:#111;font-size:15px}'
+      // --- Compact Login screen so Google button + Terms never get cut off ---
+      + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
+      + '.app .v-login .logo{width:56px!important;height:auto!important}'
+      + '.app .v-login h2{font-size:24px!important;margin:6px 0 2px!important}'
+      + '.app .v-login .sub{font-size:13px!important;margin:0 0 10px!important}'
+      + '.app .v-login .card{padding:12px 14px!important;margin-top:6px!important;border-radius:22px!important}'
+      + '.app .v-login .seg{margin-bottom:10px!important}'
+      + '.app .v-login .way{gap:8px!important;margin-bottom:10px!important}'
+      + '.app .v-login .way button{padding:8px 6px!important;min-height:auto!important;gap:4px!important;font-size:12px!important}'
+      + '.app .v-login .way .wic{width:28px!important;height:28px!important}'
+      + '.app .v-login .f{margin-top:8px!important}'
+      + '.app .v-login .f .l{font-size:12px!important;margin-bottom:4px!important}'
+      + '.app .v-login .in{min-height:44px!important;height:44px!important}'
+      + '.app .v-login .row{margin-top:8px!important;font-size:12px!important}'
+      + '.app .v-login .btn{min-height:46px!important;height:46px!important;margin-top:10px!important;font-size:15px!important}'
+      + '.app .v-login .or{margin:8px 0!important;font-size:12px!important}'
+      + '.app .v-login .legal{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.35!important}'
+      + '.g-real{margin-top:0!important;min-height:40px!important}'
+      // --- OTP screen clean white header (no .top blue gradient, no globe overlap) ---
+      + '.ca-otp-bar{display:flex;align-items:center;justify-content:space-between;background:transparent!important;box-shadow:none!important;padding:calc(12px + env(safe-area-inset-top,0px)) 70px 6px 18px!important}'
+      + '.ca-otp-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid rgba(17,17,17,.08);box-shadow:0 4px 14px -6px rgba(17,17,17,.18);display:grid;place-items:center;color:#111;cursor:pointer}'
+      + '.otp-hdr-t{text-align:right;font-size:12px;line-height:1.25;color:#666c7f}'
+      + '.otp-hdr-t b{display:block;color:#111;font-size:14px;font-weight:700}'
       + '.otp-hero{text-align:center;padding:12px 20px 6px}'
-      + '.otp-badge{width:66px;height:66px;margin:0 auto 14px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;color:#111;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}'
-      + '.otp-hero h2{margin:0 0 8px!important;font-size:26px!important;font-weight:800!important;color:#111!important;letter-spacing:-.02em}'
+      + '.otp-badge{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;color:#111;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}'
+      + '.otp-hero h2{margin:0 0 6px!important;font-size:25px!important;font-weight:800!important;color:#111!important;letter-spacing:-.02em}'
       + '.otp-hero .otp-sub{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#5f667a!important}'
       + '.otp-hero .otp-mail{display:block;margin-top:4px;font-weight:700;color:#111;word-break:break-all;font-size:14px}'
       + '.app .vault.ca-light{background:#fff!important;color:#111!important;box-shadow:0 12px 32px -18px rgba(17,17,17,.18),0 0 0 1px rgba(17,17,17,.05)!important;border-radius:26px!important;margin-top:18px!important;padding:22px 14px 20px!important}'
@@ -43,7 +64,6 @@
       + '.app .vault.ca-light .vault-foot .link{color:#111!important;font-weight:700!important}'
       + '.app .vault.ca-light.bad .caption{color:#d93055!important}'
       + '.app .vault.ca-light.ok .caption{color:#0e9f6e!important}'
-      + '.g-real{margin-top:2px}'
       + '</style>';
 
     const otpScript = '<script id="supabase-email-otp">(' + (function() {
@@ -67,10 +87,10 @@
       }
 
       VIEWS.otp = function() {
-        return '<div class="top" style="display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 6px">'
-          + '<button type="button" class="back" data-act="back" aria-label="Back">' + icon("back", 20) + '</button>'
+        return '<div class="ca-otp-bar">'
+          + '<button type="button" class="ca-otp-back" data-act="back" aria-label="Back">' + icon("back", 18) + '</button>'
           + '<div class="otp-hdr-t">' + (from === "signup" ? "Step 2 of 5" : "Reset password") + '<b>Verify email</b></div></div>'
-          + '<div class="body" style="padding-top:12px">'
+          + '<div class="body" style="padding-top:10px">'
           + '<div class="otp-hero"><div class="otp-badge">' + icon("mail", 26) + '</div>'
           + '<h2>Verify your email</h2>'
           + '<p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">' + esc(d.email) + '</span></p></div>'
