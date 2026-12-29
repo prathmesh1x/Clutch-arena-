@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.clutcharena.admin",
+      "sha256_cert_fingerprints": ["96:9E:28:85:A2:F7:F8:CA:7A:90:56:2B:41:99:72:66:E0:29:0C:F5:DB:B1:C5:71:42:20:17:71:26:E2:56:F7"]
+    }
+  }
+]
