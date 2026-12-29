@@ -4,25 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clutch Arena Admin</title>
-<link rel="manifest" href="/admin/manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png.png">
-<link rel="apple-touch-icon" href="/icon-192.png.png">
-<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png.png">
+<link rel="apple-touch-icon" href="../icon-192.png.png">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
+  .ld{text-align:center;padding:24px}
+  .sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
+  @keyframes r{to{transform:rotate(360deg)}}
+</style>
 </head>
-<body style="margin:0;height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#fff;color:#111">
-<div>Loading Admin…</div>
-<script>
+<body>
+<div class="ld"><div class="sp"></div><div>Loading Clutch Arena Admin…</div></div>
+
+<script id="ca-admin-loader">
 (async () => {
-  const r = await fetch("/Clutch_Arena_Admin.html", { cache: "no-store" });
-  const html = await r.text();
-  document.open();
-  document.write(html);
-  document.close();
+  try {
+    const res = await fetch("../Clutch_Arena_Admin.html", { cache: "no-store" });
+    if (!res.ok) throw new Error("Could not load admin (" + res.status + ")");
+    let html = await res.text();
+
+    const syncScript = '<script id="ca-admin-sync">(function(){'
+      + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
+      + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
+      + 'var KEYS=["ca_sec","ca_cfg","ca_announce","ca_tours","ca_pay"];'
+      + 'var orig=localStorage.setItem.bind(localStorage);'
+      + 'function push(k,v){try{var p=JSON.parse(v);fetch(U+"?on_conflict=key",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:p,updated_at:new Date().toISOString()})}).catch(function(){});}catch(e){}}'
+      + 'localStorage.setItem=function(k,v){orig(k,v);if(KEYS.indexOf(k)>-1)push(k,v);};'
+      + 'KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v)push(k,v);});'
+      + '})();</scr' + 'ipt>';
+
+    html = html.includes("</body>") ? html.replace("</body>", syncScript + "\n</body>") : html + syncScript;
+
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (err) {
+    document.body.innerHTML = '<div class="ld"><h3>Could not start Admin</h3><p>' + String(err && err.message || err) + '</p></div>';
+  }
 })();
 </script>
-<script>
+<script id="ca-admin-sw">
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("/admin/sw.js").catch(() => {}));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
 }
 </script>
 </body>
