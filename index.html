@@ -13,132 +13,131 @@
 </head>
 <body>
 <div class="ld"><div class="sp"></div><div>Loading Clutch Arena…</div></div>
-<script>
+
+<script id="ca-loader">
 (async () => {
   try {
     const res = await fetch("./Clutch_Arena_Demo.html", { cache: "no-store" });
     if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
     let html = await res.text();
 
-    // 1. Wire Google Login Web Client ID (flexible regex match)
+    // 1. Wire Google Login Web Client ID
     html = html.replace(
       /const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["'];/,
       'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
     );
 
-    // 2. Inject matching light-theme styles + Supabase 6-digit Email OTP
-    const otpPatch = `
-<style id="ca-otp-theme">
-  .otp-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
-  .otp-hdr-t{text-align:right;font-size:13px;line-height:1.25;color:#666c7f}
-  .otp-hdr-t b{display:block;color:#111;font-size:15px}
-  .otp-hero{text-align:center;padding:12px 20px 6px}
-  .otp-badge{width:66px;height:66px;margin:0 auto 14px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;color:#111;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}
-  .otp-hero h2{margin:0 0 8px!important;font-size:26px!important;font-weight:800!important;color:#111!important;letter-spacing:-.02em}
-  .otp-hero .otp-sub{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#5f667a!important}
-  .otp-hero .otp-mail{display:block;margin-top:4px;font-weight:700;color:#111;word-break:break-all;font-size:14px}
-  .app .vault.ca-light{background:#fff!important;color:#111!important;box-shadow:0 12px 32px -18px rgba(17,17,17,.18),0 0 0 1px rgba(17,17,17,.05)!important;border-radius:26px!important;margin-top:18px!important;padding:22px 14px 20px!important}
-  .app .vault.ca-light .caption{position:static!important;display:block!important;margin:0 0 14px!important;font-size:13px!important;font-weight:600!important;color:#5f667a!important;line-height:1.35!important;text-align:center!important}
-  .app .vault.ca-light .otp{margin:0 0 10px!important;height:62px!important}
-  .app .vault.ca-light .vault-foot{margin-top:14px!important;font-size:13px!important;color:#6b7285!important}
-  .app .vault.ca-light .vault-foot .link{color:#111!important;font-weight:700!important}
-  .app .vault.ca-light.bad .caption{color:#d93055!important}
-  .app .vault.ca-light.ok .caption{color:#0e9f6e!important}
-  .g-real{margin-top:2px}
-</style>
-<script id="supabase-email-otp">
-(() => {
-  const SB_URL = "https://jotpczozenhlprkmjkyr.supabase.co";
-  const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";
+    // 2. Build clean patch using string concatenation (no nested backticks)
+    const otpStyle = '<style id="ca-otp-theme">'
+      + '.otp-hdr-t{text-align:right;font-size:13px;line-height:1.25;color:#666c7f}'
+      + '.otp-hdr-t b{display:block;color:#111;font-size:15px}'
+      + '.otp-hero{text-align:center;padding:12px 20px 6px}'
+      + '.otp-badge{width:66px;height:66px;margin:0 auto 14px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;color:#111;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}'
+      + '.otp-hero h2{margin:0 0 8px!important;font-size:26px!important;font-weight:800!important;color:#111!important;letter-spacing:-.02em}'
+      + '.otp-hero .otp-sub{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#5f667a!important}'
+      + '.otp-hero .otp-mail{display:block;margin-top:4px;font-weight:700;color:#111;word-break:break-all;font-size:14px}'
+      + '.app .vault.ca-light{background:#fff!important;color:#111!important;box-shadow:0 12px 32px -18px rgba(17,17,17,.18),0 0 0 1px rgba(17,17,17,.05)!important;border-radius:26px!important;margin-top:18px!important;padding:22px 14px 20px!important}'
+      + '.app .vault.ca-light .caption{position:static!important;display:block!important;margin:0 0 14px!important;font-size:13px!important;font-weight:600!important;color:#5f667a!important;line-height:1.35!important;text-align:center!important}'
+      + '.app .vault.ca-light .otp{margin:0 0 10px!important;height:62px!important}'
+      + '.app .vault.ca-light .vault-foot{margin-top:14px!important;font-size:13px!important;color:#6b7285!important}'
+      + '.app .vault.ca-light .vault-foot .link{color:#111!important;font-weight:700!important}'
+      + '.app .vault.ca-light.bad .caption{color:#d93055!important}'
+      + '.app .vault.ca-light.ok .caption{color:#0e9f6e!important}'
+      + '.g-real{margin-top:2px}'
+      + '</style>';
 
-  async function sbPost(path, body) {
-    const r = await fetch(SB_URL + path, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SB_ANON,
-        "Authorization": "Bearer " + SB_ANON,
-      },
-      body: JSON.stringify(body),
-    });
-    let data = {};
-    try { data = await r.json(); } catch {}
-    if (!r.ok) throw new Error(data.msg || data.error_description || data.message || "Request failed. Try again.");
-    return data;
-  }
+    const otpScript = '<script id="supabase-email-otp">(' + (function() {
+      const SB_URL = "__SB_URL__";
+      const SB_ANON = "__SB_ANON__";
 
-  VIEWS.otp = () => `<div class="top" style="display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 6px">`
-    + `<button type="button" class="back" data-act="back" aria-label="Back">${icon("back", 20)}</button>`
-    + `<div class="otp-hdr-t">${from === "signup" ? "Step 2 of 5" : "Reset password"}<b>Verify email</b></div></div>`
-    + `<div class="body" style="padding-top:12px">`
-    + `<div class="otp-hero"><div class="otp-badge">${icon("mail", 26)}</div>`
-    + `<h2>Verify your email</h2>`
-    + `<p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">${esc(d.email)}</span></p></div>`
-    + `<div class="vault ca-light">`
-    + `<p class="caption">Enter verification code</p>`
-    + `<div class="otp"><div class="cells">`
-    + Array.from({length: 6}, (_, i) => '<span style="--i:' + i + '"></span>').join("")
-    + `</div><input id="i-otp" data-k="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit OTP code"></div>`
-    + `<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div>`
-    + `</div></div>`;
-
-  window.auth = {
-    async verify(token) {
-      const email = mail();
-      const tries = from === "forgot" ? ["recovery"] : ["signup", "email"];
-      let lastErr;
-      for (const t of tries) {
-        try { await sbPost("/auth/v1/verify", { email, token, type: t }); return true; }
-        catch (e) { lastErr = e; }
+      async function sbPost(path, body) {
+        const r = await fetch(SB_URL + path, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SB_ANON,
+            "Authorization": "Bearer " + SB_ANON,
+          },
+          body: JSON.stringify(body),
+        });
+        let data = {};
+        try { data = await r.json(); } catch (e) {}
+        if (!r.ok) throw new Error(data.msg || data.error_description || data.message || "Request failed. Try again.");
+        return data;
       }
-      throw new Error(lastErr?.message || "Invalid or expired OTP code.");
-    }
-  };
 
-  ACT.passwordNext = () => {
-    if (!check({ password: rules.password(), confirm: d.confirm !== d.password && "Passwords do not match." })) return;
-    working(async () => {
-      await sbPost("/auth/v1/signup", { email: mail(), password: d.password });
-      from = "signup"; otp = ""; left = 60;
-      return () => { go("otp"); toast("OTP sent to " + mail()); };
-    });
-  };
-
-  ACT.forgot = () => {
-    if (loginBy === "mobile") return toast("Enter your email to reset password.");
-    if (!check({ email: rules.email() })) return;
-    working(async () => {
-      await sbPost("/auth/v1/recover", { email: mail() });
-      from = "forgot"; otp = ""; left = 60;
-      return () => { go("otp"); toast("Reset OTP sent to " + mail()); };
-    });
-  };
-
-  ACT.resend = () => {
-    if (left > 0) return;
-    working(async () => {
-      if (from === "forgot") await sbPost("/auth/v1/recover", { email: mail() });
-      else await sbPost("/auth/v1/otp", { email: mail(), create_user: false });
-      otp = ""; left = 60;
-      return () => {
-        const inp = document.getElementById("i-otp");
-        if (inp) { inp.value = ""; paintCode(); }
-        tick(); toast("New OTP sent to " + mail());
+      VIEWS.otp = function() {
+        return '<div class="top" style="display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 6px">'
+          + '<button type="button" class="back" data-act="back" aria-label="Back">' + icon("back", 20) + '</button>'
+          + '<div class="otp-hdr-t">' + (from === "signup" ? "Step 2 of 5" : "Reset password") + '<b>Verify email</b></div></div>'
+          + '<div class="body" style="padding-top:12px">'
+          + '<div class="otp-hero"><div class="otp-badge">' + icon("mail", 26) + '</div>'
+          + '<h2>Verify your email</h2>'
+          + '<p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">' + esc(d.email) + '</span></p></div>'
+          + '<div class="vault ca-light">'
+          + '<p class="caption">Enter verification code</p>'
+          + '<div class="otp"><div class="cells">'
+          + Array.from({ length: 6 }, function(_, i) { return '<span style="--i:' + i + '"></span>'; }).join("")
+          + '</div><input id="i-otp" data-k="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit OTP code"></div>'
+          + '<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div>'
+          + '</div></div>';
       };
-    });
-  };
-})();
-<\/script>`;
 
-    html = html.includes("</body>")
-      ? html.replace("</body>", otpPatch + "\n</body>")
-      : html + otpPatch;
+      window.auth = {
+        async verify(token) {
+          const email = mail();
+          const tries = from === "forgot" ? ["recovery"] : ["signup", "email"];
+          let lastErr;
+          for (const t of tries) {
+            try { await sbPost("/auth/v1/verify", { email: email, token: token, type: t }); return true; }
+            catch (e) { lastErr = e; }
+          }
+          throw new Error((lastErr && lastErr.message) || "Invalid or expired OTP code.");
+        }
+      };
+
+      ACT.passwordNext = function() {
+        if (!check({ password: rules.password(), confirm: d.confirm !== d.password && "Passwords do not match." })) return;
+        working(async function() {
+          await sbPost("/auth/v1/signup", { email: mail(), password: d.password });
+          from = "signup"; otp = ""; left = 60;
+          return function() { go("otp"); toast("OTP sent to " + mail()); };
+        });
+      };
+
+      ACT.forgot = function() {
+        if (loginBy === "mobile") return toast("Enter your email to reset password.");
+        if (!check({ email: rules.email() })) return;
+        working(async function() {
+          await sbPost("/auth/v1/recover", { email: mail() });
+          from = "forgot"; otp = ""; left = 60;
+          return function() { go("otp"); toast("Reset OTP sent to " + mail()); };
+        });
+      };
+
+      ACT.resend = function() {
+        if (left > 0) return;
+        working(async function() {
+          if (from === "forgot") await sbPost("/auth/v1/recover", { email: mail() });
+          else await sbPost("/auth/v1/otp", { email: mail(), create_user: false });
+          otp = ""; left = 60;
+          return function() {
+            const inp = document.getElementById("i-otp");
+            if (inp) { inp.value = ""; paintCode(); }
+            tick(); toast("New OTP sent to " + mail());
+          };
+        });
+      };
+    }).toString().replace("__SB_URL__", "https://jotpczozenhlprkmjkyr.supabase.co").replace("__SB_ANON__", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs") + ')();<' + '/script>';
+
+    const patch = otpStyle + "\n" + otpScript;
+    html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
 
     document.open();
     document.write(html);
     document.close();
   } catch (err) {
-    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err.message || err) + '</p></div>';
+    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err && err.message || err) + '</p></div>';
   }
 })();
 </script>
