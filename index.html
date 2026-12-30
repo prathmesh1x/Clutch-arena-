@@ -23,7 +23,8 @@
 <script id="ca-loader">
 (async () => {
   try {
-    const res = await fetch("./Clutch_Arena_Demo.html", { cache: "no-store" });
+        const res = await fetch("./Clutch_Arena_Demo.html", { cache: "default" });
+
     if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
     let html = await res.text();
     html = html.replace(/,?\s*viewport-fit=cover/gi, "");
