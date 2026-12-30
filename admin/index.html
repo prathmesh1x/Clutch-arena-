@@ -30,11 +30,11 @@
     const syncScript = '<script id="ca-admin-sync">(function(){'
       + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
       + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
-      + 'var SKIP=/^ca_(face|activity)/;'
+      + 'var ALLOW=["ca_security","ca_pay","ca_tours","ca_announce","ca_cfg"];'
       + 'var orig=localStorage.setItem.bind(localStorage);'
       + 'function push(k,v){var p;try{p=JSON.parse(v);}catch(e){p=v;}fetch(U+"?on_conflict=key",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:p,updated_at:new Date().toISOString()})}).catch(function(){});}'
-      + 'localStorage.setItem=function(k,v){orig(k,v);if(k&&k.indexOf("ca_")===0&&!SKIP.test(k))push(k,v);};'
-      + 'for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("ca_")===0&&!SKIP.test(k))push(k,localStorage.getItem(k));}'
+      + 'localStorage.setItem=function(k,v){orig(k,v);if(ALLOW.indexOf(k)>-1)push(k,v);};'
+      + 'ALLOW.forEach(function(k){var v=localStorage.getItem(k);if(v)push(k,v);});'
       + '})();</scr' + 'ipt>';
 
     html = html.includes("</body>") ? html.replace("</body>", syncScript + "\n</body>") : html + syncScript;
