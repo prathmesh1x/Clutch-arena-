@@ -11,161 +11,51 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;touch-action:pan-x pan-y}
+html,body{margin:0;height:100%;background:#f4f7fb;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#334155;touch-action:pan-x pan-y!important}
 .ld{text-align:center;padding:24px}
-.sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
+.sp{width:34px;height:34px;border:3px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;margin:0 auto 12px;animation:r .8s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
-<div class="ld"><div class="sp"></div><div>Loading Clutch Arena…</div></div>
+<div class="ld"><div class="sp"></div><div>Loading Clutch Arena...</div></div>
 <script id="ca-loader">
-(async () => {
-  try {
-    const res = await fetch("./Clutch_Arena_Demo.html", { cache: "default" });
-    if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
-    let html = await res.text();
-    html = html.replace(/,?\s*viewport-fit=cover/gi, "");
-    html = html.replace(/const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["'];/, 'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";');
-    const otpStyle = '<style id="ca-otp-theme">'
-      + 'html,body{background:#fff!important;touch-action:pan-x pan-y!important}'
-      + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:0!important;background:#fff!important}'
-      + '.app .v-login .body{padding-top:16px!important;padding-bottom:28px!important}'
-      + '.app .v-login .logo{width:56px!important;height:auto!important}'
-      + '.app .v-login h2{font-size:24px!important;margin:6px 0 2px!important}'
-      + '.app .v-login .sub{font-size:13px!important;margin:0 0 10px!important}'
-      + '.app .v-login .card{padding:12px 14px!important;margin-top:6px!important;border-radius:22px!important}'
-      + '.app .v-login .seg{margin-bottom:10px!important}'
-      + '.app .v-login .way{gap:8px!important;margin-bottom:10px!important}'
-      + '.app .v-login .way button{padding:8px 6px!important;min-height:auto!important;gap:4px!important;font-size:12px!important}'
-      + '.app .v-login .way .wic{width:28px!important;height:28px!important}'
-      + '.app .v-login .f{margin-top:8px!important}'
-      + '.app .v-login .f .l{font-size:12px!important;margin-bottom:4px!important}'
-      + '.app .v-login .in{min-height:44px!important;height:44px!important}'
-      + '.app .v-login .row{margin-top:8px!important;font-size:12px!important}'
-      + '.app .v-login .btn{min-height:46px!important;height:46px!important;margin-top:10px!important;font-size:15px!important}'
-      + '.app .v-login .or{margin:8px 0!important;font-size:12px!important}'
-      + '.app .v-login .legal{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.35!important}'
-      + '.g-real{margin-top:0!important;min-height:40px!important}'
-      + '.ca-otp-bar{display:flex;align-items:center;justify-content:space-between;background:transparent!important;box-shadow:none!important;padding:12px 70px 6px 18px!important}'
-      + '.ca-otp-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid rgba(17,17,17,.08);box-shadow:0 4px 14px -6px rgba(17,17,17,.18);display:grid;place-items:center;color:#111;cursor:pointer}'
-      + '.otp-hdr-t{text-align:right;font-size:12px;line-height:1.25;color:#666c7f}'
-      + '.otp-hdr-t b{display:block;color:#111;font-size:14px;font-weight:700}'
-      + '.otp-hero{text-align:center;padding:12px 20px 6px}'
-      + '.otp-badge{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:#eef2f7;display:grid;place-items:center;color:#111;box-shadow:inset 0 0 0 1px rgba(17,17,17,.06)}'
-      + '.otp-hero h2{margin:0 0 6px!important;font-size:25px!important;font-weight:800!important;color:#111!important;letter-spacing:-.02em}'
-      + '.otp-hero .otp-sub{margin:0!important;font-size:14px!important;line-height:1.45!important;color:#5f667a!important}'
-      + '.otp-hero .otp-mail{display:block;margin-top:4px;font-weight:700;color:#111;word-break:break-all;font-size:14px}'
-      + '.app .vault.ca-light{background:#fff!important;color:#111!important;box-shadow:0 12px 32px -18px rgba(17,17,17,.18),0 0 0 1px rgba(17,17,17,.05)!important;border-radius:26px!important;margin-top:18px!important;padding:22px 14px 20px!important}'
-      + '.app .vault.ca-light .caption{position:static!important;display:block!important;margin:0 0 14px!important;font-size:13px!important;font-weight:600!important;color:#5f667a!important;line-height:1.35!important;text-align:center!important}'
-      + '.app .vault.ca-light .otp{margin:0 0 10px!important;height:62px!important}'
-      + '.app .vault.ca-light .vault-foot{margin-top:14px!important;font-size:13px!important;color:#6b7285!important}'
-      + '.app .vault.ca-light .vault-foot .link{color:#111!important;font-weight:700!important}'
-      + '.app .vault.ca-light.bad .caption{color:#d93055!important}'
-      + '.app .vault.ca-light.ok .caption{color:#0e9f6e!important}'
-      + '</style>';
-    const otpScript = '<script id="supabase-email-otp">(' + (function() {
-      const SB_URL = "__SB_URL__";
-      const SB_ANON = "__SB_ANON__";
-      async function sbPost(path, body) {
-        const r = await fetch(SB_URL + path, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON },
-          body: JSON.stringify(body),
-        });
-        let data = {};
-        try { data = await r.json(); } catch (e) {}
-        if (!r.ok) throw new Error(data.msg || data.error_description || data.message || "Request failed. Try again.");
-        return data;
-      }
-      VIEWS.otp = function() {
-        return '<div class="ca-otp-bar"><button type="button" class="ca-otp-back" data-act="back" aria-label="Back">' + icon("back", 18) + '</button>'
-          + '<div class="otp-hdr-t">' + (from === "signup" ? "Step 2 of 5" : "Reset password") + '<b>Verify email</b></div></div>'
-          + '<div class="body" style="padding-top:10px"><div class="otp-hero"><div class="otp-badge">' + icon("mail", 26) + '</div>'
-          + '<h2>Verify your email</h2><p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">' + esc(d.email) + '</span></p></div>'
-          + '<div class="vault ca-light"><p class="caption">Enter verification code</p><div class="otp"><div class="cells">'
-          + Array.from({ length: 6 }, function(_, i) { return '<span style="--i:' + i + '"></span>'; }).join("")
-          + '</div><input id="i-otp" data-k="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit OTP code"></div>'
-          + '<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div></div></div>';
-      };
-      window.auth = {
-        async verify(token) {
-          const email = mail();
-          const tries = from === "forgot" ? ["recovery"] : ["signup", "email"];
-          let lastErr;
-          for (const t of tries) {
-            try { await sbPost("/auth/v1/verify", { email: email, token: token, type: t }); return true; }
-            catch (e) { lastErr = e; }
-          }
-          throw new Error((lastErr && lastErr.message) || "Invalid or expired OTP code.");
-        }
-      };
-      ACT.passwordNext = function() {
-        if (!check({ password: rules.password(), confirm: d.confirm !== d.password && "Passwords do not match." })) return;
-        working(async function() {
-          await sbPost("/auth/v1/signup", { email: mail(), password: d.password });
-          from = "signup"; otp = ""; left = 60;
-          return function() { go("otp"); toast("OTP sent to " + mail()); };
-        });
-      };
-      ACT.forgot = function() {
-        if (loginBy === "mobile") return toast("Enter your email to reset password.");
-        if (!check({ email: rules.email() })) return;
-        working(async function() {
-          await sbPost("/auth/v1/recover", { email: mail() });
-          from = "forgot"; otp = ""; left = 60;
-          return function() { go("otp"); toast("Reset OTP sent to " + mail()); };
-        });
-      };
-      ACT.resend = function() {
-        if (left > 0) return;
-        working(async function() {
-          if (from === "forgot") await sbPost("/auth/v1/recover", { email: mail() });
-          else await sbPost("/auth/v1/otp", { email: mail(), create_user: false });
-          otp = ""; left = 60;
-          return function() {
-            const inp = document.getElementById("i-otp");
-            if (inp) { inp.value = ""; paintCode(); }
-            tick(); toast("New OTP sent to " + mail());
-          };
-        });
-      };
-    }).toString().replace("__SB_URL__", "https://jotpczozenhlprkmjkyr.supabase.co").replace("__SB_ANON__", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs") + ')();<' + '/script>';
-    const pullScript = '<script id="ca-main-sync">(function(){try{'
-      + 'var B="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
-      + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
-      + 'var H={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"};'
-      + 'var PULL=["ca_security","ca_pay","ca_tours","ca_announce","ca_cfg","ca_chats","ca_reqs"];'
-      + 'var PUSH=["ca_chats","ca_reqs"];'
-      + 'var orig=localStorage.setItem.bind(localStorage);'
-      + 'var sec={};try{sec=JSON.parse(localStorage.getItem("ca_security")||"{}")||{};}catch(e){}'
-      + 'function jp(s){try{return JSON.parse(s);}catch(e){return s;}}'
-      + 'function mrg(k,loc,rem){if(k==="ca_reqs"&&Array.isArray(loc)&&Array.isArray(rem)){var mp={},out=[],i,x,id;for(i=0;i<rem.length;i++){x=rem[i];id=(x&&x.id!=null)?x.id:JSON.stringify(x);mp[id]=x;}for(i=0;i<loc.length;i++){x=loc[i];id=(x&&x.id!=null)?x.id:JSON.stringify(x);mp[id]=x;}for(id in mp)out.push(mp[id]);return out;}if(k==="ca_chats"&&loc&&rem&&typeof loc==="object"&&typeof rem==="object"&&!Array.isArray(loc)){var o={},id;for(id in rem)o[id]=rem[id];for(id in loc){var lv=loc[id],rv=o[id];if(Array.isArray(lv)&&Array.isArray(rv))o[id]=lv.length>=rv.length?lv:rv;else if(lv&&rv&&Array.isArray(lv.msgs)&&Array.isArray(rv.msgs))o[id]=lv.msgs.length>=rv.msgs.length?lv:rv;else if(lv&&rv&&Array.isArray(lv.messages)&&Array.isArray(rv.messages))o[id]=lv.messages.length>=rv.messages.length?lv:rv;else o[id]=lv;}return o;}return loc;}'
-      + 'function send(k,p){fetch(B+"?on_conflict=key",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:p,updated_at:new Date().toISOString()})}).catch(function(){});}'
-      + 'function push(k,v){var loc=jp(v);fetch(B+"?select=value&key=eq."+k,{headers:H}).then(function(r){return r.json();}).then(function(rows){var rem=(Array.isArray(rows)&&rows[0])?rows[0].value:null;send(k,rem!=null?mrg(k,loc,rem):loc);}).catch(function(){send(k,loc);});}'
-      + 'localStorage.setItem=function(k,v){orig(k,v);if(PUSH.indexOf(k)>-1)push(k,v);};'
-      + 'function note(msg){var t=document.getElementById("ca-sec-toast");if(!t){t=document.createElement("div");t.id="ca-sec-toast";t.style.cssText="position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:99999;background:#111;color:#fff;font:600 13px system-ui;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22);text-align:center;max-width:86vw";document.body.appendChild(t);}t.textContent=msg;t.style.display="block";clearTimeout(window.__caT);window.__caT=setTimeout(function(){t.style.display="none";},2600);}'
-      + 'function applySec(){var m=document.getElementById("ca-maint");if(sec.maint||sec.maintenance){if(!m){m=document.createElement("div");m.id="ca-maint";m.style.cssText="position:fixed;inset:0;z-index:99998;background:#fff;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui";m.innerHTML="<div><h2>Under Maintenance</h2><p style=color:#555>We will be back shortly.</p></div>";document.body.appendChild(m);}}else if(m){m.remove();}document.body.style.userSelect=sec.copy?"none":"";}'
-      + 'document.addEventListener("click",function(e){var el=e.target&&e.target.closest?e.target.closest("button,a,[role=button]"):null;if(!el)return;var tx=(el.innerText||el.textContent||"").trim().toLowerCase();if(sec.dep&&(tx==="deposit"||tx==="add money"||(tx.indexOf("deposit")>-1&&tx.length<20))){e.preventDefault();e.stopPropagation();note("Deposits are temporarily paused.");}else if((sec.wd||sec.withdraw)&&tx.indexOf("withdraw")>-1&&tx.length<22){e.preventDefault();e.stopPropagation();note("Withdrawals are temporarily paused.");}else if((sec.join||sec.match)&&(tx==="join"||tx==="join now"||tx==="join match"||tx==="register")){e.preventDefault();e.stopPropagation();note("Match joining is temporarily paused.");}},true);'
-      + 'function pull(){fetch(B+"?select=key,value",{headers:H}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(row&&PULL.indexOf(row.key)>-1&&row.value!==undefined){var cur=jp(localStorage.getItem(row.key)||"null");var mg=(row.key==="ca_chats"||row.key==="ca_reqs")&&cur!=null?mrg(row.key,row.value,cur):row.value;orig(row.key,JSON.stringify(mg));if(row.key==="ca_security"&&row.value&&typeof row.value==="object"){sec=row.value;applySec();}}});}).catch(function(){});}'
-      + 'applySec();pull();setInterval(pull,5000);'
-      + '}catch(e){}})();</scr' + 'ipt>';
-    const patch = otpStyle + "\n" + otpScript + "\n" + pullScript;
-    html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
-    document.open();
-    document.write(html);
-    document.close();
-  } catch (err) {
-    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err && err.message || err) + '</p></div>';
-  }
-})();
-</script>
-<script id="ca-sw">
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
+(async()=>{
+try{
+const res=await fetch("./Clutch_Arena_Demo.html",{cache:"default"});
+if(!res.ok)throw new Error("Load failed");
+let html=await res.text();
+html=html.replace(/,?\s*viewport-fit=cover/gi,"");
+html=html.replace(/<meta\s+name=["']viewport["'][^>]*>/i,'<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">');
+html=html.replace(/const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["']/,'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com"');
+html=html.replace("</head>",'<style id="ca-fix">html,body,#app{touch-action:pan-x pan-y!important}#app{padding-top:0!important}</style></head>');
+
+const sync='<script id="ca-main-sync">(function(){'
++'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
++'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
++'var PULL=["ca_security","ca_pay","ca_tours","ca_announce","ca_cfg","ca_chats","ca_reqs"];'
++'var PUSH=["ca_chats","ca_reqs"];'
++'var SKIP={ca_security:1,ca_pay:1,ca_tours:1,ca_announce:1,ca_cfg:1,ca_chats:1,ca_session:1,ca_email:1};'
++'var orig=localStorage.setItem.bind(localStorage);'
++'var sec={};try{sec=JSON.parse(localStorage.getItem("ca_security")||"{}")||{};}catch(e){}'
++'function note(m){var t=document.getElementById("ca-sec-toast");if(!t){t=document.createElement("div");t.id="ca-sec-toast";t.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font:600 13px system-ui;z-index:999999;max-width:90vw;text-align:center";document.body.appendChild(t);}t.textContent=m;t.style.display="block";clearTimeout(window.__ct);window.__ct=setTimeout(function(){t.style.display="none";},2600);}'
++'function applySec(){try{document.body.style.userSelect=sec.copy?"none":"";}catch(e){}var m=document.getElementById("ca-maint");if(sec.maint||sec.maintenance){if(!m){m=document.createElement("div");m.id="ca-maint";m.style.cssText="position:fixed;inset:0;background:#f4f7fb;color:#0f172a;z-index:999998;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui";m.innerHTML="<div><h2 style=margin:0>Maintenance</h2><p>App is temporarily under maintenance.</p></div>";document.body.appendChild(m);}}else if(m){m.remove();}}'
++'document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button,a,[role=button]");if(!b)return;var tx=(b.innerText||b.textContent||"").toLowerCase();if(sec.dep&&/deposit|add money/.test(tx)){e.preventDefault();e.stopPropagation();note("Deposits are temporarily paused.");}else if((sec.wd||sec.withdraw)&&/withdraw/.test(tx)){e.preventDefault();e.stopPropagation();note("Withdrawals are temporarily paused.");}else if((sec.join||sec.match)&&/\bjoin\b/.test(tx)){e.preventDefault();e.stopPropagation();note("Match joining is temporarily paused.");}},true);'
++'function mrgReqs(l,r){var map={};(Array.isArray(l)?l:[]).forEach(function(x){if(x&&x.id)map[x.id]=x;});(Array.isArray(r)?r:[]).forEach(function(x){if(!x||!x.id)return;var p=map[x.id];var lp=p&&/pending/i.test(String(p.status||""));var rp=/pending/i.test(String(x.status||""));if(!p||(lp&&!rp)||(!rp&&(x.at||0)>=(p.at||0)))map[x.id]=x;});return Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return(b.at||0)-(a.at||0);});}'
++'function mrgChats(l,r){var o={};l=l&&typeof l==="object"?l:{};r=r&&typeof r==="object"?r:{};Object.keys(l).concat(Object.keys(r)).forEach(function(k){var a=l[k],b=r[k];var al=Array.isArray(a)?a.length:(a&&Array.isArray(a.msgs)?a.msgs.length:0);var bl=Array.isArray(b)?b.length:(b&&Array.isArray(b.msgs)?b.msgs.length:0);o[k]=bl>=al?(b!==undefined?b:a):a;});return o;}'
++'function walk(o,m,f){if(!o||typeof o!=="object")return;if(Array.isArray(o)){for(var i=0;i<o.length;i++)walk(o[i],m,f);return;}if(o.id&&m[o.id]&&/pending/i.test(String(o.status||""))){o.status=m[o.id];f.c=1;f.ids.push(o.id);}for(var k in o){if(k!=="ss"&&k!=="img"&&k!=="shot")walk(o[k],m,f);}}'
++'function fixLocal(reqs){if(!Array.isArray(reqs))return;var m={};reqs.forEach(function(x){if(x&&x.id&&x.status&&!/pending/i.test(String(x.status)))m[x.id]=x.status;});if(!Object.keys(m).length)return;var f={c:0,ids:[]};for(var i=0;i<localStorage.length;i++){var key=localStorage.key(i);if(!key||!key.startsWith("ca_")||SKIP[key])continue;try{var raw=localStorage.getItem(key);if(!raw||(raw[0]!=="{"&&raw[0]!=="["))continue;var o=JSON.parse(raw),lf={c:0,ids:[]};walk(o,m,lf);if(lf.c){orig(key,JSON.stringify(o));f.c=1;f.ids=f.ids.concat(lf.ids);}}catch(e){}}if(f.c){var id=f.ids[0];if(!sessionStorage.getItem("ca_rf_"+id)){sessionStorage.setItem("ca_rf_"+id,"1");location.reload();}}}'
++'function pushKey(k,v){try{var val=JSON.parse(v);fetch(U+"?on_conflict=key",{method:"POST",headers:{apikey:K,Authorization:"Bearer "+K,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:val,updated_at:new Date().toISOString()})}).catch(function(){});}catch(e){}}'
++'localStorage.setItem=function(k,v){orig(k,v);if(PUSH.indexOf(k)>-1)pushKey(k,v);};'
++'function pull(){fetch(U+"?select=key,value",{headers:{apikey:K,Authorization:"Bearer "+K}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(PULL.indexOf(row.key)<0)return;var rv=row.value;if(row.key==="ca_security"){sec=rv||{};orig("ca_security",JSON.stringify(sec));applySec();}else if(row.key==="ca_reqs"){var cur=[];try{cur=JSON.parse(localStorage.getItem("ca_reqs")||"[]")||[];}catch(e){}var mg=mrgReqs(cur,rv);orig("ca_reqs",JSON.stringify(mg));fixLocal(mg);}else if(row.key==="ca_chats"){var cc={};try{cc=JSON.parse(localStorage.getItem("ca_chats")||"{}")||{};}catch(e){}orig("ca_chats",JSON.stringify(mrgChats(cc,rv)));}else{orig(row.key,JSON.stringify(rv));}});}).catch(function(){});}'
++'applySec();pull();setInterval(pull,5000);})();</script>';
+
+html=html.replace("</body>",sync+"</body>");
+document.open();document.write(html);document.close();
+}catch(e){
+document.body.innerHTML='<div class="ld"><b>Unable to load Clutch Arena</b><p>Please check internet and refresh.</p></div>';
 }
+})();
 </script>
 </body>
 </html>
