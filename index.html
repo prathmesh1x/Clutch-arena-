@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <title>Clutch Arena</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png.png">
@@ -27,6 +26,7 @@
     const res = await fetch("./Clutch_Arena_Demo.html", { cache: "no-store" });
     if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
     let html = await res.text();
+    html = html.replace(/,?\s*viewport-fit=cover/gi, "");
 
     // 1. Google Login Web Client ID
     html = html.replace(
@@ -37,8 +37,8 @@
     // 2. Theme + safe-area fixes
     const otpStyle = '<style id="ca-otp-theme">'
       + 'html,body{background:#fff!important}'
-      + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:max(env(safe-area-inset-top,0px),12px)!important;background:#fff!important}'
-      + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
+      + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:0!important;background:#fff!important}'
+      + '.app .v-login .body{padding-top:16px!important;padding-bottom:28px!important}'
       + '.app .v-login .logo{width:56px!important;height:auto!important}'
       + '.app .v-login h2{font-size:24px!important;margin:6px 0 2px!important}'
       + '.app .v-login .sub{font-size:13px!important;margin:0 0 10px!important}'
@@ -55,7 +55,7 @@
       + '.app .v-login .or{margin:8px 0!important;font-size:12px!important}'
       + '.app .v-login .legal{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.35!important}'
       + '.g-real{margin-top:0!important;min-height:40px!important}'
-      + '.ca-otp-bar{display:flex;align-items:center;justify-content:space-between;background:transparent!important;box-shadow:none!important;padding:calc(12px + env(safe-area-inset-top,0px)) 70px 6px 18px!important}'
+      + '.ca-otp-bar{display:flex;align-items:center;justify-content:space-between;background:transparent!important;box-shadow:none!important;padding:12px 70px 6px 18px!important}'
       + '.ca-otp-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid rgba(17,17,17,.08);box-shadow:0 4px 14px -6px rgba(17,17,17,.18);display:grid;place-items:center;color:#111;cursor:pointer}'
       + '.otp-hdr-t{text-align:right;font-size:12px;line-height:1.25;color:#666c7f}'
       + '.otp-hdr-t b{display:block;color:#111;font-size:14px;font-weight:700}'
@@ -166,28 +166,4 @@
       + 'var sec={};try{sec=JSON.parse(localStorage.getItem("ca_security")||"{}")||{};}catch(e){}'
       + 'function note(msg){var t=document.getElementById("ca-sec-toast");if(!t){t=document.createElement("div");t.id="ca-sec-toast";t.style.cssText="position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:99999;background:#111;color:#fff;font:600 13px system-ui;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22);text-align:center;max-width:86vw";document.body.appendChild(t);}t.textContent=msg;t.style.display="block";clearTimeout(window.__caT);window.__caT=setTimeout(function(){t.style.display="none";},2600);}'
       + 'function applySec(){var m=document.getElementById("ca-maint");if(sec.maint||sec.maintenance){if(!m){m=document.createElement("div");m.id="ca-maint";m.style.cssText="position:fixed;inset:0;z-index:99998;background:#fff;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui";m.innerHTML="<div><h2>Under Maintenance</h2><p style=color:#555>We will be back shortly.</p></div>";document.body.appendChild(m);}}else if(m){m.remove();}document.body.style.userSelect=sec.copy?"none":"";}'
-      + 'document.addEventListener("click",function(e){var el=e.target&&e.target.closest?e.target.closest("button,a,[role=button]"):null;if(!el)return;var tx=(el.innerText||el.textContent||"").trim().toLowerCase();if(sec.dep&&(tx==="deposit"||tx==="add money"||(tx.indexOf("deposit")>-1&&tx.length<20))){e.preventDefault();e.stopPropagation();note("Deposits are temporarily paused.");}else if((sec.wd||sec.withdraw)&&tx.indexOf("withdraw")>-1&&tx.length<22){e.preventDefault();e.stopPropagation();note("Withdrawals are temporarily paused.");}else if((sec.join||sec.match)&&(tx==="join"||tx==="join now"||tx==="join match"||tx==="register")){e.preventDefault();e.stopPropagation();note("Match joining is temporarily paused.");}},true);'
-      + 'function pull(){fetch(U,{headers:{"apikey":K,"Authorization":"Bearer "+K}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(row&&ALLOW.indexOf(row.key)>-1&&row.value!==undefined){localStorage.setItem(row.key,JSON.stringify(row.value));if(row.key==="ca_security"&&row.value&&typeof row.value==="object"){sec=row.value;applySec();}}});}).catch(function(){});}'
-      + 'applySec();pull();setInterval(pull,5000);'
-      + '}catch(e){}})();</scr' + 'ipt>';
-
-    const patch = otpStyle + "\n" + otpScript + "\n" + pullScript;
-    html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
-
-    document.open();
-    document.write(html);
-    document.close();
-  } catch (err) {
-    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err && err.message || err) + '</p></div>';
-  }
-})();
-</script>
-<script id="ca-sw">
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-</script>
-</body>
-</html>
+      + 'document.
