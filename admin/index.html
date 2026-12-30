@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Clutch Arena Admin</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png.png">
@@ -11,22 +11,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-  html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
-  .ld{text-align:center;padding:24px}
-  .sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
-  @keyframes r{to{transform:rotate(360deg)}}
+html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;touch-action:pan-x pan-y}
+.ld{text-align:center;padding:24px}
+.sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="ld"><div class="sp"></div><div>Loading Clutch Arena Admin…</div></div>
-
 <script id="ca-admin-loader">
 (async () => {
   try {
-    const res = await fetch("../Clutch_Arena_Admin.html", { cache: "no-store" });
+    const res = await fetch("../Clutch_Arena_Admin.html", { cache: "default" });
     if (!res.ok) throw new Error("Could not load admin (" + res.status + ")");
     let html = await res.text();
-
+    const zoomFix = '<style id="ca-no-zoom">html,body{touch-action:pan-x pan-y!important}</style>';
     const syncScript = '<script id="ca-admin-sync">(function(){'
       + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
       + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
@@ -36,9 +35,8 @@
       + 'localStorage.setItem=function(k,v){orig(k,v);if(ALLOW.indexOf(k)>-1)push(k,v);};'
       + 'ALLOW.forEach(function(k){var v=localStorage.getItem(k);if(v)push(k,v);});'
       + '})();</scr' + 'ipt>';
-
-    html = html.includes("</body>") ? html.replace("</body>", syncScript + "\n</body>") : html + syncScript;
-
+    const patch = zoomFix + "\n" + syncScript;
+    html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
     document.open();
     document.write(html);
     document.close();
