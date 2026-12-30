@@ -33,10 +33,10 @@
       'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
     );
 
-    // 2. Theme + safe-area fixes (in <head> so ZERO jump on load)
+    // 2. Theme + safe-area fixes
     const otpStyle = '<style id="ca-otp-theme">'
       + 'html,body{background:#fff!important}'
-      + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:max(env(safe-area-inset-top,0px),28px)!important;background:#fff!important}'
+      + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:max(env(safe-area-inset-top,0px),12px)!important;background:#fff!important}'
       + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
       + '.app .v-login .logo{width:56px!important;height:auto!important}'
       + '.app .v-login h2{font-size:24px!important;margin:6px 0 2px!important}'
@@ -157,8 +157,8 @@
       };
     }).toString().replace("__SB_URL__", "https://jotpczozenhlprkmjkyr.supabase.co").replace("__SB_ANON__", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs") + ')();<' + '/script>';
 
-    // 4. Live Supabase ca_security sync & blocker (no reload loop)
-    const pullScript = '<script id="ca-main-sync">(function(){'
+    // 4. Safe live Supabase ca_security sync & blocker
+    const pullScript = '<script id="ca-main-sync">(function(){try{'
       + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings?select=key,value";'
       + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
       + 'var ALLOW=["ca_security","ca_pay","ca_tours","ca_announce","ca_cfg"];'
@@ -168,10 +168,9 @@
       + 'document.addEventListener("click",function(e){var el=e.target&&e.target.closest?e.target.closest("button,a,[role=button]"):null;if(!el)return;var tx=(el.innerText||el.textContent||"").trim().toLowerCase();if(sec.dep&&(tx==="deposit"||tx==="add money"||(tx.indexOf("deposit")>-1&&tx.length<20))){e.preventDefault();e.stopPropagation();note("Deposits are temporarily paused.");}else if((sec.wd||sec.withdraw)&&tx.indexOf("withdraw")>-1&&tx.length<22){e.preventDefault();e.stopPropagation();note("Withdrawals are temporarily paused.");}else if((sec.join||sec.match)&&(tx==="join"||tx==="join now"||tx==="join match"||tx==="register")){e.preventDefault();e.stopPropagation();note("Match joining is temporarily paused.");}},true);'
       + 'function pull(){fetch(U,{headers:{"apikey":K,"Authorization":"Bearer "+K}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(row&&ALLOW.indexOf(row.key)>-1&&row.value!==undefined){localStorage.setItem(row.key,JSON.stringify(row.value));if(row.key==="ca_security"&&row.value&&typeof row.value==="object"){sec=row.value;applySec();}}});}).catch(function(){});}'
       + 'applySec();pull();setInterval(pull,5000);'
-      + '})();</scr' + 'ipt>';
+      + '}catch(e){}})();</scr' + 'ipt>';
 
-    html = html.includes("</head>") ? html.replace("</head>", otpStyle + "\n</head>") : otpStyle + html;
-    const patch = otpScript + "\n" + pullScript;
+    const patch = otpStyle + "\n" + otpScript + "\n" + pullScript;
     html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
 
     document.open();
