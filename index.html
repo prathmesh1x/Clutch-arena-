@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clutch Arena</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png.png">
+<link rel="apple-touch-icon" href="./icon-192.png.png">
 <meta name="theme-color" content="#f4f7fb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,12 +33,10 @@
       'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
     );
 
-    // 2. Clean theme fixes: compact Login screen + white OTP header (no blue bar / no globe overlap)
+    // 2. Theme + safe-area fixes (injected in <head> so ZERO jump on load)
     const otpStyle = '<style id="ca-otp-theme">'
-      // --- Safe-area top padding for fullscreen Android notch/status bar ---
-                        + 'html,body{background:#fff!important}html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:max(env(safe-area-inset-top,0px),28px)!important;background:#fff!important}'
-
-
+      + 'html,body{background:#fff!important}'
+      + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:max(env(safe-area-inset-top,0px),28px)!important;background:#fff!important}'
       // --- Compact Login screen so Google button + Terms never get cut off ---
       + '.app .v-login .body{padding-top:calc(16px + env(safe-area-inset-top,0px))!important;padding-bottom:28px!important}'
       + '.app .v-login .logo{width:56px!important;height:auto!important}'
@@ -57,7 +55,7 @@
       + '.app .v-login .or{margin:8px 0!important;font-size:12px!important}'
       + '.app .v-login .legal{margin:8px 0 0!important;font-size:11.5px!important;line-height:1.35!important}'
       + '.g-real{margin-top:0!important;min-height:40px!important}'
-      // --- OTP screen clean white header (no .top blue gradient, no globe overlap) ---
+      // --- OTP screen clean white header ---
       + '.ca-otp-bar{display:flex;align-items:center;justify-content:space-between;background:transparent!important;box-shadow:none!important;padding:calc(12px + env(safe-area-inset-top,0px)) 70px 6px 18px!important}'
       + '.ca-otp-back{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid rgba(17,17,17,.08);box-shadow:0 4px 14px -6px rgba(17,17,17,.18);display:grid;place-items:center;color:#111;cursor:pointer}'
       + '.otp-hdr-t{text-align:right;font-size:12px;line-height:1.25;color:#666c7f}'
@@ -76,6 +74,7 @@
       + '.app .vault.ca-light.ok .caption{color:#0e9f6e!important}'
       + '</style>';
 
+    // 3. Supabase Email OTP patch
     const otpScript = '<script id="supabase-email-otp">(' + (function() {
       const SB_URL = "__SB_URL__";
       const SB_ANON = "__SB_ANON__";
@@ -160,15 +159,16 @@
       };
     }).toString().replace("__SB_URL__", "https://jotpczozenhlprkmjkyr.supabase.co").replace("__SB_ANON__", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs") + ')();<' + '/script>';
 
+    // 4. Live sync pull from Supabase app_settings (auto-reloads once on new value)
     const pullScript = '<script id="ca-main-sync">(function(){'
       + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings?select=key,value";'
       + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
-            + 'function pull(){fetch(U,{headers:{"apikey":K,"Authorization":"Bearer "+K}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;var ch=0;rows.forEach(function(row){if(row&&row.key&&row.value!==undefined){var nv=JSON.stringify(row.value);if(localStorage.getItem(row.key)!==nv){localStorage.setItem(row.key,nv);ch=1;}}});if(ch&&!window.__caR){window.__caR=1;location.reload();}}).catch(function(){});}'
-
+      + 'function pull(){fetch(U,{headers:{"apikey":K,"Authorization":"Bearer "+K}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;var ch=0;rows.forEach(function(row){if(row&&row.key&&row.value!==undefined){var nv=JSON.stringify(row.value);if(localStorage.getItem(row.key)!==nv){localStorage.setItem(row.key,nv);ch=1;}}});if(ch&&!window.__caR){window.__caR=1;location.reload();}}).catch(function(){});}'
       + 'pull();setInterval(pull,10000);'
       + '})();</scr' + 'ipt>';
 
-    const patch = otpStyle + "\n" + otpScript + "\n" + pullScript;
+    html = html.includes("</head>") ? html.replace("</head>", otpStyle + "\n</head>") : otpStyle + html;
+    const patch = otpScript + "\n" + pullScript;
     html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
 
     document.open();
