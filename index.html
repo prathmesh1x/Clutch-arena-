@@ -11,31 +11,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-  html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
-  .ld{text-align:center;padding:24px}
-  .sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
-  @keyframes r{to{transform:rotate(360deg)}}
+html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
+.ld{text-align:center;padding:24px}
+.sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="ld"><div class="sp"></div><div>Loading Clutch Arena…</div></div>
-
 <script id="ca-loader">
 (async () => {
   try {
-        const res = await fetch("./Clutch_Arena_Demo.html", { cache: "default" });
-
+    const res = await fetch("./Clutch_Arena_Demo.html", { cache: "default" });
     if (!res.ok) throw new Error("Could not load app (" + res.status + ")");
     let html = await res.text();
     html = html.replace(/,?\s*viewport-fit=cover/gi, "");
-
-    // 1. Google Login Web Client ID
-    html = html.replace(
-      /const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["'];/,
-      'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";'
-    );
-
-    // 2. Theme + safe-area fixes
+    html = html.replace(/const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["'];/, 'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";');
     const otpStyle = '<style id="ca-otp-theme">'
       + 'html,body{background:#fff!important}'
       + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:0!important;background:#fff!important}'
@@ -73,20 +64,13 @@
       + '.app .vault.ca-light.bad .caption{color:#d93055!important}'
       + '.app .vault.ca-light.ok .caption{color:#0e9f6e!important}'
       + '</style>';
-
-    // 3. Supabase Email OTP patch
     const otpScript = '<script id="supabase-email-otp">(' + (function() {
       const SB_URL = "__SB_URL__";
       const SB_ANON = "__SB_ANON__";
-
       async function sbPost(path, body) {
         const r = await fetch(SB_URL + path, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SB_ANON,
-            "Authorization": "Bearer " + SB_ANON,
-          },
+          headers: { "Content-Type": "application/json", "apikey": SB_ANON, "Authorization": "Bearer " + SB_ANON },
           body: JSON.stringify(body),
         });
         let data = {};
@@ -94,24 +78,16 @@
         if (!r.ok) throw new Error(data.msg || data.error_description || data.message || "Request failed. Try again.");
         return data;
       }
-
       VIEWS.otp = function() {
-        return '<div class="ca-otp-bar">'
-          + '<button type="button" class="ca-otp-back" data-act="back" aria-label="Back">' + icon("back", 18) + '</button>'
+        return '<div class="ca-otp-bar"><button type="button" class="ca-otp-back" data-act="back" aria-label="Back">' + icon("back", 18) + '</button>'
           + '<div class="otp-hdr-t">' + (from === "signup" ? "Step 2 of 5" : "Reset password") + '<b>Verify email</b></div></div>'
-          + '<div class="body" style="padding-top:10px">'
-          + '<div class="otp-hero"><div class="otp-badge">' + icon("mail", 26) + '</div>'
-          + '<h2>Verify your email</h2>'
-          + '<p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">' + esc(d.email) + '</span></p></div>'
-          + '<div class="vault ca-light">'
-          + '<p class="caption">Enter verification code</p>'
-          + '<div class="otp"><div class="cells">'
+          + '<div class="body" style="padding-top:10px"><div class="otp-hero"><div class="otp-badge">' + icon("mail", 26) + '</div>'
+          + '<h2>Verify your email</h2><p class="otp-sub">Enter the 6-digit code sent to<span class="otp-mail">' + esc(d.email) + '</span></p></div>'
+          + '<div class="vault ca-light"><p class="caption">Enter verification code</p><div class="otp"><div class="cells">'
           + Array.from({ length: 6 }, function(_, i) { return '<span style="--i:' + i + '"></span>'; }).join("")
           + '</div><input id="i-otp" data-k="otp" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="6-digit OTP code"></div>'
-          + '<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div>'
-          + '</div></div>';
+          + '<div class="vault-foot">Didn&apos;t get the code? <button type="button" id="resend" class="link" data-act="resend">Resend</button></div></div></div>';
       };
-
       window.auth = {
         async verify(token) {
           const email = mail();
@@ -124,7 +100,6 @@
           throw new Error((lastErr && lastErr.message) || "Invalid or expired OTP code.");
         }
       };
-
       ACT.passwordNext = function() {
         if (!check({ password: rules.password(), confirm: d.confirm !== d.password && "Passwords do not match." })) return;
         working(async function() {
@@ -133,7 +108,6 @@
           return function() { go("otp"); toast("OTP sent to " + mail()); };
         });
       };
-
       ACT.forgot = function() {
         if (loginBy === "mobile") return toast("Enter your email to reset password.");
         if (!check({ email: rules.email() })) return;
@@ -143,7 +117,6 @@
           return function() { go("otp"); toast("Reset OTP sent to " + mail()); };
         });
       };
-
       ACT.resend = function() {
         if (left > 0) return;
         working(async function() {
@@ -158,8 +131,6 @@
         });
       };
     }).toString().replace("__SB_URL__", "https://jotpczozenhlprkmjkyr.supabase.co").replace("__SB_ANON__", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs") + ')();<' + '/script>';
-
-    // 4. Safe live Supabase ca_security sync & blocker
     const pullScript = '<script id="ca-main-sync">(function(){try{'
       + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings?select=key,value";'
       + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
@@ -167,4 +138,26 @@
       + 'var sec={};try{sec=JSON.parse(localStorage.getItem("ca_security")||"{}")||{};}catch(e){}'
       + 'function note(msg){var t=document.getElementById("ca-sec-toast");if(!t){t=document.createElement("div");t.id="ca-sec-toast";t.style.cssText="position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:99999;background:#111;color:#fff;font:600 13px system-ui;padding:10px 16px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.22);text-align:center;max-width:86vw";document.body.appendChild(t);}t.textContent=msg;t.style.display="block";clearTimeout(window.__caT);window.__caT=setTimeout(function(){t.style.display="none";},2600);}'
       + 'function applySec(){var m=document.getElementById("ca-maint");if(sec.maint||sec.maintenance){if(!m){m=document.createElement("div");m.id="ca-maint";m.style.cssText="position:fixed;inset:0;z-index:99998;background:#fff;display:grid;place-items:center;padding:24px;text-align:center;font-family:system-ui";m.innerHTML="<div><h2>Under Maintenance</h2><p style=color:#555>We will be back shortly.</p></div>";document.body.appendChild(m);}}else if(m){m.remove();}document.body.style.userSelect=sec.copy?"none":"";}'
-      + 'document.
+      + 'document.addEventListener("click",function(e){var el=e.target&&e.target.closest?e.target.closest("button,a,[role=button]"):null;if(!el)return;var tx=(el.innerText||el.textContent||"").trim().toLowerCase();if(sec.dep&&(tx==="deposit"||tx==="add money"||(tx.indexOf("deposit")>-1&&tx.length<20))){e.preventDefault();e.stopPropagation();note("Deposits are temporarily paused.");}else if((sec.wd||sec.withdraw)&&tx.indexOf("withdraw")>-1&&tx.length<22){e.preventDefault();e.stopPropagation();note("Withdrawals are temporarily paused.");}else if((sec.join||sec.match)&&(tx==="join"||tx==="join now"||tx==="join match"||tx==="register")){e.preventDefault();e.stopPropagation();note("Match joining is temporarily paused.");}},true);'
+      + 'function pull(){fetch(U,{headers:{"apikey":K,"Authorization":"Bearer "+K}}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(row&&ALLOW.indexOf(row.key)>-1&&row.value!==undefined){localStorage.setItem(row.key,JSON.stringify(row.value));if(row.key==="ca_security"&&row.value&&typeof row.value==="object"){sec=row.value;applySec();}}});}).catch(function(){});}'
+      + 'applySec();pull();setInterval(pull,5000);'
+      + '}catch(e){}})();</scr' + 'ipt>';
+    const patch = otpStyle + "\n" + otpScript + "\n" + pullScript;
+    html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (err) {
+    document.body.innerHTML = '<div class="ld"><h3>Could not start Clutch Arena</h3><p>' + String(err && err.message || err) + '</p></div>';
+  }
+})();
+</script>
+<script id="ca-sw">
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
