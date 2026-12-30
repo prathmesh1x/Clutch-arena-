@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Clutch Arena</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png.png">
@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center}
+html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;touch-action:pan-x pan-y}
 .ld{text-align:center;padding:24px}
 .sp{width:34px;height:34px;border:3px solid #dce4ee;border-top-color:#111;border-radius:50%;margin:0 auto 14px;animation:r .8s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-
     html = html.replace(/,?\s*viewport-fit=cover/gi, "");
     html = html.replace(/const\s+GOOGLE_CLIENT_ID\s*=\s*["'][^"']*["'];/, 'const GOOGLE_CLIENT_ID = "1042881265181-fkb8qiamjdflbun1ktrfd2vqmrc0kn6o.apps.googleusercontent.com";');
     const otpStyle = '<style id="ca-otp-theme">'
-      + 'html,body{background:#fff!important}'
+      + 'html,body{background:#fff!important;touch-action:pan-x pan-y!important}'
       + 'html body #app{box-sizing:border-box!important;height:100dvh!important;padding-top:0!important;background:#fff!important}'
       + '.app .v-login .body{padding-top:16px!important;padding-bottom:28px!important}'
       + '.app .v-login .logo{width:56px!important;height:auto!important}'
