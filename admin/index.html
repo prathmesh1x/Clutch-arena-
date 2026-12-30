@@ -26,15 +26,22 @@ html,body{margin:0;height:100%;background:#f4f7fb;color:#111;font-family:system-
     if (!res.ok) throw new Error("Could not load admin (" + res.status + ")");
     let html = await res.text();
     const zoomFix = '<style id="ca-no-zoom">html,body{touch-action:pan-x pan-y!important}</style>';
-    const syncScript = '<script id="ca-admin-sync">(function(){'
-      + 'var U="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
+    const syncScript = '<script id="ca-admin-sync">(function(){try{'
+      + 'var B="https://jotpczozenhlprkmjkyr.supabase.co/rest/v1/app_settings";'
       + 'var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpvdHBjem96ZW5obHBya21qa3lyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1MzM4NzQsImV4cCI6MjExNDEwOTg3NH0.9wGrR38ix8uFJPDViijN-nRGiSE_UrPJMf99RiNUNIs";'
-      + 'var ALLOW=["ca_security","ca_pay","ca_tours","ca_announce","ca_cfg"];'
+      + 'var H={"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json"};'
+      + 'var PUSH=["ca_security","ca_pay","ca_tours","ca_announce","ca_cfg","ca_chats","ca_reqs"];'
+      + 'var PULL=["ca_chats","ca_reqs"];'
       + 'var orig=localStorage.setItem.bind(localStorage);'
-      + 'function push(k,v){var p;try{p=JSON.parse(v);}catch(e){p=v;}fetch(U+"?on_conflict=key",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:p,updated_at:new Date().toISOString()})}).catch(function(){});}'
-      + 'localStorage.setItem=function(k,v){orig(k,v);if(ALLOW.indexOf(k)>-1)push(k,v);};'
-      + 'ALLOW.forEach(function(k){var v=localStorage.getItem(k);if(v)push(k,v);});'
-      + '})();</scr' + 'ipt>';
+      + 'function jp(s){try{return JSON.parse(s);}catch(e){return s;}}'
+      + 'function mrg(k,loc,rem){if(k==="ca_reqs"&&Array.isArray(loc)&&Array.isArray(rem)){var mp={},out=[],i,x,id;for(i=0;i<rem.length;i++){x=rem[i];id=(x&&x.id!=null)?x.id:JSON.stringify(x);mp[id]=x;}for(i=0;i<loc.length;i++){x=loc[i];id=(x&&x.id!=null)?x.id:JSON.stringify(x);mp[id]=x;}for(id in mp)out.push(mp[id]);return out;}if(k==="ca_chats"&&loc&&rem&&typeof loc==="object"&&typeof rem==="object"&&!Array.isArray(loc)){var o={},id;for(id in rem)o[id]=rem[id];for(id in loc){var lv=loc[id],rv=o[id];if(Array.isArray(lv)&&Array.isArray(rv))o[id]=lv.length>=rv.length?lv:rv;else if(lv&&rv&&Array.isArray(lv.msgs)&&Array.isArray(rv.msgs))o[id]=lv.msgs.length>=rv.msgs.length?lv:rv;else if(lv&&rv&&Array.isArray(lv.messages)&&Array.isArray(rv.messages))o[id]=lv.messages.length>=rv.messages.length?lv:rv;else o[id]=lv;}return o;}return loc;}'
+      + 'function send(k,p){fetch(B+"?on_conflict=key",{method:"POST",headers:{"apikey":K,"Authorization":"Bearer "+K,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates"},body:JSON.stringify({key:k,value:p,updated_at:new Date().toISOString()})}).catch(function(){});}'
+      + 'function push(k,v){var loc=jp(v);if(k==="ca_chats"||k==="ca_reqs"){fetch(B+"?select=value&key=eq."+k,{headers:H}).then(function(r){return r.json();}).then(function(rows){var rem=(Array.isArray(rows)&&rows[0])?rows[0].value:null;send(k,rem!=null?mrg(k,loc,rem):loc);}).catch(function(){send(k,loc);});}else{send(k,loc);}}'
+      + 'localStorage.setItem=function(k,v){orig(k,v);if(PUSH.indexOf(k)>-1)push(k,v);};'
+      + 'function pull(){fetch(B+"?select=key,value",{headers:H}).then(function(r){return r.json();}).then(function(rows){if(!Array.isArray(rows))return;rows.forEach(function(row){if(row&&PULL.indexOf(row.key)>-1&&row.value!==undefined){var cur=jp(localStorage.getItem(row.key)||"null");var mg=cur!=null?mrg(row.key,row.value,cur):row.value;orig(row.key,JSON.stringify(mg));}});}).catch(function(){});}'
+      + 'PUSH.forEach(function(k){if(PULL.indexOf(k)===-1){var v=localStorage.getItem(k);if(v)push(k,v);}});'
+      + 'pull();setInterval(pull,5000);'
+      + '}catch(e){}})();</scr' + 'ipt>';
     const patch = zoomFix + "\n" + syncScript;
     html = html.includes("</body>") ? html.replace("</body>", patch + "\n</body>") : html + patch;
     document.open();
